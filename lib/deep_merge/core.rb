@@ -111,6 +111,12 @@ module DeepMerge
       source.each do |src_key, src_value|
         if dest.kind_of?(Hash)
           puts "#{di} looping: #{src_key.inspect} => #{src_value.inspect} :: #{dest.inspect}" if merge_debug
+          if knockout_prefix && source[src_key] == knockout_prefix
+            puts "#{di}knocking out: #{src_key.inspect} => #{src_value.inspect}" if merge_debug
+            dest.delete(src_key)
+            source.delete(src_key)
+            next
+          end
           if dest[src_key]
             puts "#{di} ==>merging: #{src_key.inspect} => #{src_value.inspect} :: #{dest[src_key].inspect}" if merge_debug
             dest[src_key] = deep_merge!(src_value, dest[src_key], options.merge(:debug_indent => di + '  '))
